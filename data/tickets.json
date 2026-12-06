@@ -1,0 +1,22 @@
+[
+  {
+    "id": 1,
+    "eventId": 1,
+    "userId": 2,
+    "buyerName": "Adhysti Putri",
+    "quantity": 2,
+    "totalPrice": 100000,
+    "status": "CONFIRMED",
+    "createdAt": "2026-12-05T10:00:00.000Z"
+  },
+  {
+    "id": 2,
+    "eventId": 2,
+    "userId": 2,
+    "buyerName": "Adhysti Putri",
+    "quantity": 1,
+    "totalPrice": 35000,
+    "status": "CONFIRMED",
+    "createdAt": "2026-12-05T10:15:00.000Z"
+  }
+]

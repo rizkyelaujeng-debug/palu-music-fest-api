@@ -1,0 +1,41 @@
+[
+  {
+    "id": 1,
+    "title": "Palu Indie Night Vol. 3",
+    "category": "Musik Indie",
+    "date": "2026-12-20",
+    "price": 50000,
+    "quota": 200,
+    "availableQuota": 198,
+    "location": {
+      "venueName": "Taman GOR Palu",
+      "address": "Jl. Moh. Hatta, Lolu Utara, Palu Timur, Kota Palu"
+    }
+  },
+  {
+    "id": 2,
+    "title": "Talise Sunset Acoustic Fest",
+    "category": "Akustik",
+    "date": "2026-12-27",
+    "price": 35000,
+    "quota": 300,
+    "availableQuota": 299,
+    "location": {
+      "venueName": "Anjungan Pantai Talise Palu",
+      "address": "Jl. Rajamoili, Besusu Barat, Palu Timur, Kota Palu"
+    }
+  },
+  {
+    "id": 3,
+    "title": "Vatulemo Youth Music & Bazar",
+    "category": "Festival Rakyat",
+    "date": "2027-01-10",
+    "price": 25000,
+    "quota": 500,
+    "availableQuota": 500,
+    "location": {
+      "venueName": "Lapangan Vatulemo Palu",
+      "address": "Jl. Balai Kota Timur, Tanamodindi, Mantikulore, Kota Palu"
+    }
+  }
+]
