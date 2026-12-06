@@ -1,0 +1,397 @@
+{
+  "info": {
+    "_postman_id": "6eec9deb-d067-4225-a637-987c859b6cd2",
+    "name": "Palu Music & Youth Fest API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "58555009",
+    "_collection_link": "https://go.postman.co/collection/58555009-6eec9deb-d067-4225-a637-987c859b6cd2?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "TC 1 Akses tanpa API key",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code adalah 401 Unauthorized\", function () { pm.response.to.have.status(401); });",
+              "pm.test(\"Pesan error menyebut kewajiban API key\", function () { const json = pm.response.json(); pm.expect(json.error).to.include(\"API key\"); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/v2/events",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "v2",
+            "events"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC 2 Login Admin",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Login admin berhasil (200 OK)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Token admin diterima dan disimpan ke variabel\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.token).to.be.a(\"string\").and.not.empty;",
+              "    pm.expect(json.user.role).to.eql(\"admin\");",
+              "    pm.collectionVariables.set(\"admin_token\", json.token);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"username\": \"admin\",\r\n  \"password\": \"panitia2026\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC 3 Login Pengunjung",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Login pengunjung berhasil (200 OK)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Token user diterima dan disimpan ke variabel\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.token).to.be.a(\"string\").and.not.empty;",
+              "    pm.expect(json.user.role).to.eql(\"user\");",
+              "    pm.collectionVariables.set(\"user_token\", json.token);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"username\": \"pengunjung\",\r\n  \"password\": \"palufest2026\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC 4 Buat Event dengan Role User",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Ditolak dengan status 403 Forbidden\", function () {",
+              "    pm.response.to.have.status(403);",
+              "});",
+              "",
+              "pm.test(\"Pesan error menjelaskan batasan role admin\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.error).to.include(\"tidak berhak\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{user_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"title\": \"Konser Ilegal Uji Coba\",\r\n  \"category\": \"Musik Pop\",\r\n  \"date\": \"2026-12-28\",\r\n  \"price\": 35000,\r\n  \"quota\": 50,\r\n  \"location\": {\r\n    \"venueName\": \"Anjungan Nusantara Palu\"\r\n  }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/v2/events",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "v2",
+            "events"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC 5 Buat Event Baru (Admin)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Event berhasil dibuat (201 Created)\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Header Location dan ID event baru valid\", function () {",
+              "    pm.response.to.have.header(\"Location\");",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.id).to.be.a(\"number\");",
+              "    pm.collectionVariables.set(\"event_id\", json.id);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"title\": \"Tadulako Acoustic Night\",\r\n  \"category\": \"Musik Indie\",\r\n  \"date\": \"2026-12-29\",\r\n  \"price\": 40000,\r\n  \"quota\": 100,\r\n  \"location\": {\r\n    \"venueName\": \"Auditorium Universitas Tadulako\"\r\n  }\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/v2/events",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "v2",
+            "events"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC 6 Detail Event v2 & Integrasi 2 Public API",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Detail event v2 berhasil diambil (200 OK)\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Data diperkaya koordinat & cuaca dari 2 Public API\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json).to.have.property(\"venueInfo\");",
+              "    pm.expect(json.venueInfo).to.have.property(\"coordinates\");",
+              "    pm.expect(json.venueInfo).to.have.property(\"weather\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/v2/events/{{event_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "v2",
+            "events",
+            "{{event_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC 7 Query GraphQL Events & Relasi Tickets",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Endpoint GraphQL merespons 200 OK\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Data events beserta relasi tickets tampil tanpa error\", function () {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json).to.not.have.property(\"errors\");",
+              "    pm.expect(json.data.events).to.be.an(\"array\").and.not.empty;",
+              "    pm.expect(json.data.events[0]).to.have.property(\"tickets\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"query\": \"query { events { id title category tickets { id buyerName quantity } } }\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/graphql",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "graphql"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "TC 8 Hapus Event Uji Coba (Cleanup Admin)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Event uji berhasil dihapus (204 No Content)\", function () {",
+              "    pm.response.to.have.status(204);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/v2/events/{{event_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "v2",
+            "events",
+            "{{event_id}}"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "x-api-key",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{api_key}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "secret": true
+    },
+    {
+      "key": "api_key",
+      "value": ""
+    },
+    {
+      "key": "admin_token",
+      "value": ""
+    },
+    {
+      "key": "user_token",
+      "value": ""
+    },
+    {
+      "key": "event_id",
+      "value": ""
+    }
+  ]
+}

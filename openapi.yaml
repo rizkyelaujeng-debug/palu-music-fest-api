@@ -1,0 +1,537 @@
+openapi: 3.0.3
+info:
+  title: Palu Music & Youth Fest API
+  version: 2.0.0
+  description: >-
+    API manajemen konser, festival musik, dan pemesanan tiket lokal di Kota Palu,
+    Sulawesi Tengah. Seluruh request wajib menyertakan header x-api-key.
+    Disusun oleh Kelompok 8 - Mata Kuliah Rekayasa API Universitas Tadulako.
+servers:
+  - url: http://localhost:3000
+    description: Server Lokal Praktikum / Final Project
+tags:
+  - name: Auth
+    description: Autentikasi pengguna dan profil
+  - name: Events
+    description: Pengelolaan konser dan festival musik Kota Palu
+  - name: Tickets
+    description: Pemesanan dan pengelolaan tiket pengunjung
+security:
+  - ApiKeyAuth: []
+
+paths:
+  /login:
+    post:
+      tags: [Auth]
+      summary: Login untuk memperoleh token JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login berhasil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          $ref: '#/components/responses/TidakValid'
+        '401':
+          $ref: '#/components/responses/TidakDikenali'
+
+  /me:
+    get:
+      tags: [Auth]
+      summary: Melihat profil pengguna yang sedang login
+      security:
+        - ApiKeyAuth: []
+          BearerAuth: []
+      responses:
+        '200':
+          description: Data profil pengguna
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+        '401':
+          $ref: '#/components/responses/TidakDikenali'
+
+  /v2/events:
+    get:
+      tags: [Events]
+      summary: Membaca daftar konser dan festival musik
+      parameters:
+        - name: category
+          in: query
+          required: false
+          description: Menyaring konser berdasarkan kategori (misal Musik Indie, Akustik)
+          schema:
+            type: string
+            example: Musik Indie
+      responses:
+        '200':
+          description: Daftar konser
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Event'
+        '401':
+          $ref: '#/components/responses/TidakDikenali'
+    post:
+      tags: [Events]
+      summary: Menambah konser baru (hanya admin)
+      security:
+        - ApiKeyAuth: []
+          BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventInput'
+      responses:
+        '201':
+          description: Konser berhasil ditambahkan
+          headers:
+            Location:
+              description: Alamat resource konser yang baru dibuat
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+        '400':
+          $ref: '#/components/responses/TidakValid'
+        '401':
+          $ref: '#/components/responses/TidakDikenali'
+        '403':
+          $ref: '#/components/responses/TidakBerhak'
+
+  /v2/events/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Nomor id konser
+        schema:
+          type: integer
+          example: 1
+    get:
+      tags: [Events]
+      summary: Membaca detail konser beserta koordinat & prakiraan cuaca venue
+      responses:
+        '200':
+          description: Detail konser dilengkapi informasi Nominatim OpenStreetMap dan Open-Meteo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventDetail'
+        '400':
+          $ref: '#/components/responses/TidakValid'
+        '401':
+          $ref: '#/components/responses/TidakDikenali'
+        '404':
+          $ref: '#/components/responses/TidakDitemukan'
+    put:
+      tags: [Events]
+      summary: Memperbarui data konser (hanya admin)
+      security:
+        - ApiKeyAuth: []
+          BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventInput'
+      responses:
+        '200':
+          description: Data konser berhasil diperbarui
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Event'
+        '400':
+          $ref: '#/components/responses/TidakValid'
+        '401':
+          $ref: '#/components/responses/TidakDikenali'
+        '403':
+          $ref: '#/components/responses/TidakBerhak'
+        '404':
+          $ref: '#/components/responses/TidakDitemukan'
+    delete:
+      tags: [Events]
+      summary: Menghapus konser (hanya admin)
+      security:
+        - ApiKeyAuth: []
+          BearerAuth: []
+      responses:
+        '204':
+          description: Konser berhasil dihapus, tanpa body
+        '400':
+          $ref: '#/components/responses/TidakValid'
+        '401':
+          $ref: '#/components/responses/TidakDikenali'
+        '403':
+          $ref: '#/components/responses/TidakBerhak'
+        '404':
+          $ref: '#/components/responses/TidakDitemukan'
+
+  /v2/tickets:
+    get:
+      tags: [Tickets]
+      summary: Melihat daftar tiket (admin melihat semua, user melihat miliknya)
+      security:
+        - ApiKeyAuth: []
+          BearerAuth: []
+      responses:
+        '200':
+          description: Daftar tiket
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Ticket'
+        '401':
+          $ref: '#/components/responses/TidakDikenali'
+    post:
+      tags: [Tickets]
+      summary: Memesan tiket konser
+      security:
+        - ApiKeyAuth: []
+          BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TicketInput'
+      responses:
+        '201':
+          description: Tiket berhasil dipesan
+          headers:
+            Location:
+              description: Alamat resource tiket yang baru dibuat
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+        '400':
+          $ref: '#/components/responses/TidakValid'
+        '401':
+          $ref: '#/components/responses/TidakDikenali'
+        '404':
+          $ref: '#/components/responses/TidakDitemukan'
+
+  /v2/tickets/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Nomor id tiket
+        schema:
+          type: integer
+          example: 1
+    get:
+      tags: [Tickets]
+      summary: Melihat detail tiket beserta informasi konser terkait
+      security:
+        - ApiKeyAuth: []
+          BearerAuth: []
+      responses:
+        '200':
+          description: Detail tiket
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+        '400':
+          $ref: '#/components/responses/TidakValid'
+        '401':
+          $ref: '#/components/responses/TidakDikenali'
+        '403':
+          $ref: '#/components/responses/TidakBerhak'
+        '404':
+          $ref: '#/components/responses/TidakDitemukan'
+    delete:
+      tags: [Tickets]
+      summary: Membatalkan/menghapus tiket dan mengembalikan kuota konser
+      security:
+        - ApiKeyAuth: []
+          BearerAuth: []
+      responses:
+        '204':
+          description: Tiket berhasil dibatalkan
+        '400':
+          $ref: '#/components/responses/TidakValid'
+        '401':
+          $ref: '#/components/responses/TidakDikenali'
+        '403':
+          $ref: '#/components/responses/TidakBerhak'
+        '404':
+          $ref: '#/components/responses/TidakDitemukan'
+
+  /v1/events:
+    get:
+      tags: [Events]
+      summary: Membaca daftar konser (versi lama)
+      description: Dilayani sampai 30 Juni 2027. Gunakan /v2/events.
+      deprecated: true
+      responses:
+        '200':
+          description: Daftar konser format v1 (field venue masih string datar)
+          headers:
+            Sunset:
+              description: Tanggal penghentian layanan v1
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EventV1'
+        '401':
+          $ref: '#/components/responses/TidakDikenali'
+
+  /v1/events/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          example: 1
+    get:
+      tags: [Events]
+      summary: Membaca detail konser (versi lama)
+      description: Dilayani sampai 30 Juni 2027. Gunakan /v2/events/{id}.
+      deprecated: true
+      responses:
+        '200':
+          description: Data konser format v1
+          headers:
+            Sunset:
+              description: Tanggal penghentian layanan v1
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventV1'
+        '401':
+          $ref: '#/components/responses/TidakDikenali'
+        '404':
+          $ref: '#/components/responses/TidakDitemukan'
+
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: x-api-key
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    Location:
+      type: object
+      required: [venueName]
+      properties:
+        venueName:
+          type: string
+          example: Taman GOR Palu
+        address:
+          type: string
+          example: Jl. Moh. Hatta, Palu Timur, Kota Palu
+    Event:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: Palu Indie Night Vol. 3
+        category:
+          type: string
+          example: Musik Indie
+        date:
+          type: string
+          example: '2026-12-20'
+        price:
+          type: integer
+          example: 50000
+        quota:
+          type: integer
+          example: 200
+        availableQuota:
+          type: integer
+          example: 198
+        location:
+          $ref: '#/components/schemas/Location'
+    EventDetail:
+      allOf:
+        - $ref: '#/components/schemas/Event'
+        - type: object
+          properties:
+            venueInfo:
+              type: object
+    EventInput:
+      type: object
+      required: [title, category, date, price, quota, location]
+      properties:
+        title:
+          type: string
+          example: Palu Jazz Evening
+        category:
+          type: string
+          example: Jazz
+        date:
+          type: string
+          example: '2027-02-14'
+        price:
+          type: integer
+          example: 75000
+        quota:
+          type: integer
+          example: 150
+        location:
+          $ref: '#/components/schemas/Location'
+    EventV1:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: Palu Indie Night Vol. 3
+        venue:
+          type: string
+          example: Taman GOR Palu
+        date:
+          type: string
+          example: '2026-12-20'
+        price:
+          type: integer
+          example: 50000
+    Ticket:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        eventId:
+          type: integer
+          example: 1
+        userId:
+          type: integer
+          example: 2
+        buyerName:
+          type: string
+          example: Adhysti Putri
+        quantity:
+          type: integer
+          example: 2
+        totalPrice:
+          type: integer
+          example: 100000
+        status:
+          type: string
+          example: CONFIRMED
+        createdAt:
+          type: string
+          example: '2026-12-05T10:00:00.000Z'
+    TicketInput:
+      type: object
+      required: [eventId, buyerName, quantity]
+      properties:
+        eventId:
+          type: integer
+          example: 1
+        buyerName:
+          type: string
+          example: Mohammad Rizky Laudjeng
+        quantity:
+          type: integer
+          example: 2
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+          example: pengunjung
+        password:
+          type: string
+          example: palufest2026
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        tokenType:
+          type: string
+          example: Bearer
+        expiresIn:
+          type: integer
+          example: 3600
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 2
+        username:
+          type: string
+          example: pengunjung
+        fullName:
+          type: string
+          example: Adhysti Putri
+        role:
+          type: string
+          example: user
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: Data tidak ditemukan
+
+  responses:
+    TidakValid:
+      description: Data yang dikirim tidak lengkap atau tidak valid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    TidakDikenali:
+      description: API key atau token tidak disertakan, atau tidak sah
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    TidakBerhak:
+      description: Role pengguna tidak berhak melakukan tindakan ini
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    TidakDitemukan:
+      description: Data dengan id tersebut tidak ada
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
