@@ -2,6 +2,11 @@
 // 1. Nominatim OpenStreetMap (koordinat & alamat venue di Kota Palu)
 // 2. Open-Meteo (prakiraan cuaca berdasarkan koordinat venue)
 
+const dns = require("dns");
+
+// Prioritaskan IPv4 agar fetch ke Nominatim tidak timeout di jaringan IPv6
+dns.setDefaultResultOrder("ipv4first");
+
 const FALLBACK_PALU_LAT = -0.8917;
 const FALLBACK_PALU_LON = 119.8707;
 const TIMEOUT_MS = 4000;
@@ -42,7 +47,7 @@ async function cariLokasiVenue(venueName) {
     const url = `https://nominatim.openstreetmap.org/search?q=${query}&format=json&limit=1`;
     const hasil = await fetchDenganTimeout(url, {
       headers: {
-        "User-Agent": "PaluMusicFestAPI/2.0 (kelompok8-untad@example.com)"
+        "User-Agent": "PaluMusicFestAPI/2.0 (https://github.com/rizkyelaujeng-debug/palu-music-fest-api)"
       }
     });
 
