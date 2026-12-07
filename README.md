@@ -1,4 +1,4 @@
-# Palu Music & Youth Fest API — Kelompok 8
+# Palu Music & Youth Fest API Kelompok 8
 
 Proyek Final Project Mata Kuliah Rekayasa API (Evaluasi Sub-CPMK 5), Universitas Tadulako.
 API manajemen acara konser/festival musik lokal Kota Palu dan pemesanan tiket berbasis **Node.js native `http`** (tanpa web framework) dengan dukungan **RESTful API (`/v1` & `/v2`)**, **GraphQL (`/graphql`)**, **Keamanan (API Key + JWT + RBAC)**, **Integrasi 2 Public API**, serta **Dokumentasi OpenAPI 3.0.3**.
